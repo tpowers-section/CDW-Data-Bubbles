@@ -1,0 +1,59 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mtick
+
+# 1. Load the data
+# Ensure this matches the exact name of your downloaded CSV file
+filename = "CDW_Leader_Metrics.xlsx - Leader Metrics.csv"
+df = pd.read_csv(filename)
+
+# 2. Set up the figure with a transparent background
+fig, ax = plt.subplots(figsize=(12, 8))
+fig.patch.set_alpha(0.0) # Transparent figure background
+ax.patch.set_alpha(0.0)  # Transparent axes background
+
+# 3. Create the Bubble Chart (Scatter Plot)
+# Multiply 'n' by a scaling factor so the bubbles are a good size on the chart
+bubble_sizes = df['n'] * 5 
+scatter = ax.scatter(x=df['Daily Usage Rate'], 
+                     y=df['Proficiency Rate'], 
+                     s=bubble_sizes, 
+                     alpha=0.6, 
+                     c='#1f77b4', # Standard blue color
+                     edgecolors='white', 
+                     linewidth=1)
+
+# 4. Add labels for each leader next to their bubble
+for i, row in df.iterrows():
+    ax.annotate(row['Leader'], 
+                (row['Daily Usage Rate'], row['Proficiency Rate']),
+                xytext=(8, 0), textcoords='offset points',
+                fontsize=9,
+                va='center')
+
+# 5. Calculate averages to create the quadrant lines
+avg_usage = df['Daily Usage Rate'].mean()
+avg_proficiency = df['Proficiency Rate'].mean()
+
+# Add dashed quadrant lines
+ax.axvline(avg_usage, color='#ff7f0e', linestyle='--', alpha=0.8) # Orange dashed
+ax.axhline(avg_proficiency, color='#ff7f0e', linestyle='--', alpha=0.8) # Orange dashed
+
+# 6. Format the axes as percentages (e.g., 0.50 -> 50%)
+ax.xaxis.set_major_formatter(mtick.PercentFormatter(1.0))
+ax.yaxis.set_major_formatter(mtick.PercentFormatter(1.0))
+
+# 7. Clean up labels and aesthetics
+ax.set_xlabel('Daily Usage Rate', fontsize=12, fontweight='bold')
+ax.set_ylabel('Proficiency Rate', fontsize=12, fontweight='bold')
+ax.set_title('Leader Metrics: Proficiency vs. Daily Usage', fontsize=16, fontweight='bold', pad=20)
+
+# Remove the top and right borders for a cleaner, modern look
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+# 8. Save the final image with a transparent background
+output_file = 'Leader_Metrics_Transparent.png'
+plt.savefig(output_file, transparent=True, bbox_inches='tight', dpi=300)
+
+print(f"Success! Graph saved as '{output_file}'. You can now drop it into your slide.")
